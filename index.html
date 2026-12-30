@@ -102,6 +102,8 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--artifact-focus);outline-offset:3px;border-radius:10px}
 .app{background:radial-gradient(900px 620px at 92% -6%,var(--artifact-glow-1),transparent 62%),radial-gradient(820px 560px at -14% 30%,var(--artifact-glow-2),transparent 64%)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+@supports (padding:max(0px)){.wrap{padding-left:max(clamp(16px,4vw,32px),env(safe-area-inset-left));padding-right:max(clamp(16px,4vw,32px),env(safe-area-inset-right))}}
+button,a,label,select,.card,.av-card{touch-action:manipulation}
 kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border:1px solid var(--artifact-line-2);border-bottom-width:3px;border-radius:8px;background:var(--artifact-kbd-bg);color:var(--artifact-text);font:700 12.5px/1 var(--f-mono)}
 
 /* ===== topo ===== */
@@ -293,6 +295,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 .set-name b{font:600 12.5px/1.6 var(--f-mono);color:var(--artifact-text-2)}
 .set input[type=range]{width:100%;accent-color:var(--artifact-accent)}
 .set-help{font-size:12.5px;line-height:1.35;color:var(--artifact-text-2)}
+.ios-help{grid-column:1/-1;margin:-6px 0 0;max-width:74ch}
 .sync-panel{grid-column:1/-1;min-width:0;border-top:1px solid var(--artifact-line);padding:16px 0 0}
 .sync-top,.sync-actions,.sync-adjust{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
 .sync-top h3{margin:0;font:800 17px/1.2 var(--f-title);color:var(--artifact-text)}
@@ -314,10 +317,10 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 .seg-av button{height:auto;min-height:40px;padding:4px 12px 4px 4px;border-radius:14px}
 .seg-av img{width:32px;height:32px}
 
-.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:44px 0 30px;padding-top:18px;border-top:1px solid var(--artifact-line);font-size:13px;line-height:1.5;color:var(--artifact-text-3)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:44px 0 30px;margin-bottom:calc(30px + env(safe-area-inset-bottom,0px));padding-top:18px;border-top:1px solid var(--artifact-line);font-size:13px;line-height:1.5;color:var(--artifact-text-3)}
 .brand-mini{display:inline-flex;align-items:center;gap:8px;font:800 14px/1 var(--f-title);color:var(--artifact-text)}
 .brand-mini i{width:8px;height:8px;box-shadow:0 0 0 3px var(--artifact-accent-ring)}
-.toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translateX(-50%);max-width:min(92vw,520px);padding:12px 18px;border-radius:999px;background:var(--artifact-text);color:var(--artifact-bg);font-size:14px;font-weight:600;box-shadow:0 18px 40px -18px var(--artifact-soft-shadow)}
+.toast{position:fixed;left:50%;bottom:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;transform:translateX(-50%);max-width:min(92vw,520px);padding:12px 18px;border-radius:999px;background:var(--artifact-text);color:var(--artifact-bg);font-size:14px;font-weight:600;box-shadow:0 18px 40px -18px var(--artifact-soft-shadow)}
 
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
@@ -356,6 +359,13 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   .seg [data-theme-opt] span{display:none}
   .chip-btn #sound-label{display:none}
   .keys{gap:10px 14px}
+}
+@supports not (color:color-mix(in srgb,red 50%,blue)){
+  .pause-ov{background:var(--artifact-surface)}
+  .count{background:rgba(0,0,0,.42)}
+  .m-disc{background:var(--artifact-surface);box-shadow:0 0 0 2px var(--fam)}
+  .r-best,.r-fc{background:var(--artifact-surface);box-shadow:inset 0 0 0 1px var(--artifact-line-2)}
+  .halo{background:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -511,6 +521,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
             <div class="seg seg-av" id="av-seg" role="radiogroup" data-i18n-aria="avField"></div>
           </div>
           <label class="set"><span class="set-name"><span data-i18n="vol"></span><b id="vol-val">80%</b></span><input id="vol" type="range" min="0" max="100" step="1"></label>
+          <p class="set-help ios-help" id="ios-help" data-i18n="iosHelp" hidden></p>
           <section class="sync-panel" aria-labelledby="sync-title">
             <div class="sync-top"><h3 id="sync-title" data-i18n="off"></h3>
               <div class="seg sync-routes" role="group" data-i18n-aria="syncRoute"><button type="button" id="sync-direct" data-i18n="syncDirect" aria-pressed="true"></button><button type="button" id="sync-bt" aria-pressed="false">Bluetooth</button></div>
@@ -632,7 +643,9 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
       songsT1: 'Escolha a', songsT2: 'música', pickSub: '6 músicas · 3 níveis. Clique num cartão e depois em Jogar.',
       avAlt: '{name}, reação: {state}', judgeBy: 'avaliando: {name}', avChanged: '{name} vai te avaliar agora.',
       'msg.S': 'Absurdo. Ninguém acreditou',
-      foot: 'Artes dos avaliadores e emotes desenhados no Infinite Painter e no ibis Paint X por jojo_html · música e tambor sintetizados ao vivo no navegador, sem arquivos de som'
+      foot: 'Artes dos avaliadores e emotes desenhados no Infinite Painter e no ibis Paint X por jojo_html · música e tambor sintetizados ao vivo no navegador, sem arquivos de som',
+      soundBlocked: 'O aparelho segurou o som. Toque em Continuar para voltar com o som.', tapSound: 'Toque na tela para ligar o som.',
+      iosHelp: 'Sem som no iPhone ou iPad? Aumente o volume pelos botões laterais. Se continuar mudo, desligue o modo silencioso ou abra o jogo direto no Safari.'
     },
     en: {
       docTitle: 'DON! KA! · taiko in your browser', kicker: 'Taiko in your browser',
@@ -648,6 +661,8 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
       songsT1: 'Pick a', songsT2: 'song', pickSub: '6 songs · 3 levels. Click a card, then Play.',
       avAlt: '{name}, reaction: {state}', judgeBy: 'judge: {name}', avChanged: '{name} is judging you now.',
       'msg.S': 'Absurd. Nobody can believe it',
+      soundBlocked: 'Your device held back the sound. Tap Resume to bring it back.', tapSound: 'Tap the screen to turn the sound on.',
+      iosHelp: 'No sound on iPhone or iPad? Turn the volume up with the side buttons. If it is still silent, turn off Silent Mode or open the game directly in Safari.',
       foot: 'Judge art and emotes drawn in Infinite Painter and ibis Paint X by jojo_html · music and drum synthesized live in the browser, no audio files'
     },
     ja: {
@@ -664,6 +679,8 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
       songsT1: '曲を', songsT2: 'えらぶ', pickSub: '6曲 · 3段階。カードをクリックしてからプレイ。',
       avAlt: '{name}、リアクション：{state}', judgeBy: '評価：{name}', avChanged: '{name}が評価します。',
       'msg.S': 'ありえない。みんなびっくり',
+      soundBlocked: '端末が音を止めました。「つづける」をタップすると音が戻ります。', tapSound: '画面をタップすると音が出ます。',
+      iosHelp: 'iPhone・iPadで音が出ないときは、側面のボタンで音量を上げてください。それでも鳴らないときは、消音モードをオフにするか、Safariで直接ひらいてください。',
       foot: '評価キャラのイラストとエモート：jojo_html が Infinite Painter と ibis Paint X で作画 ・ 音楽と太鼓はブラウザでリアルタイム合成（音声ファイルなし）'
     }
   };
@@ -966,9 +983,58 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   g.TaikoSync={max:MAX,step:STEP,ms:ms,profiles:profiles,bus:bus};
 })(window);
 </script>
+<script>/* Som em qualquer aparelho. O iPhone/iPad pede três cuidados que o computador e o Android não pedem:
+   1) Sessão de mídia: sem ela, o modo silencioso emudece todo o Web Audio (o jogo anda, mas sem som).
+   2) iOS antigo (sem navigator.audioSession): um <audio> mudo em loop, iniciado num toque, faz o mesmo papel.
+   3) Só eventos de toque "de verdade" liberam o som: pointerup, touchend, click e keydown (não touchstart). */
+(function (g) {
+  'use strict';
+  var GESTURES = ['pointerup', 'touchend', 'click', 'keydown', 'mousedown'];
+  function noop() {}
+  function appleTouch(nav) {
+    nav = nav || {};
+    var ua = String(nav.userAgent || ''), pf = String(nav.platform || '');
+    if (/iP(hone|od|ad)/.test(ua) || /iP(hone|od|ad)/.test(pf)) return true;
+    // iPadOS se apresenta como Mac; o que entrega é a tela de toque
+    return (/Mac/.test(pf) || /Macintosh/.test(ua)) && (nav.maxTouchPoints || 0) > 1;
+  }
+  function claim(nav) {
+    var s = nav && nav.audioSession;
+    if (!s) return false;
+    try { if (s.type !== 'playback') s.type = 'playback'; return s.type === 'playback'; } catch (e) { return false; }
+  }
+  function silentWav() {
+    var rate = 44100, n = Math.round(rate * 0.2), bytes = n * 2;
+    function u32(v) { return String.fromCharCode(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); }
+    function u16(v) { return String.fromCharCode(v & 255, (v >>> 8) & 255); }
+    var head = 'RIFF' + u32(36 + bytes) + 'WAVE' + 'fmt ' + u32(16) + u16(1) + u16(1) + u32(rate) + u32(rate * 2) + u16(2) + u16(16) + 'data' + u32(bytes);
+    return 'data:audio/wav;base64,' + g.btoa(head + new Array(bytes + 1).join('\0'));
+  }
+  function legacy(doc, nav) {
+    var el = null, need = appleTouch(nav) && !(nav && nav.audioSession) && !!(doc && doc.createElement) && typeof g.btoa === 'function';
+    return {
+      needed: need,
+      kick: function () {
+        if (!need) return;
+        try {
+          if (!el) {
+            el = doc.createElement('audio');
+            el.setAttribute('x-webkit-airplay', 'deny'); el.setAttribute('playsinline', '');
+            el.preload = 'auto'; el.loop = true; el.disableRemotePlayback = true; el.src = silentWav();
+          }
+          if (el.paused) { var p = el.play(); if (p && p.then) p.then(null, noop); }
+        } catch (e) {}
+      },
+      pause: function () { try { if (el && !el.paused) el.pause(); } catch (e) {} }
+    };
+  }
+  g.TaikoUnlock = { gestures: GESTURES, appleTouch: appleTouch, claim: claim, legacy: legacy, silentWav: silentWav };
+})(window);
+</script>
 <script>(function () {
   'use strict';
-  var L = window.TaikoLogic, S = window.TaikoSync, DICT = window.TaikoI18n;
+  var L = window.TaikoLogic, S = window.TaikoSync, DICT = window.TaikoI18n, U = window.TaikoUnlock || null;
+  var nav = window.navigator || {};
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
   var KEY = 'taiko-joao-v1';
@@ -1028,12 +1094,18 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   }
 
   /* ---------- áudio ---------- */
-  var AC = null, master, musicBus, sfxBus, noiseBuf;
+  var AC = null, master, musicBus, sfxBus, noiseBuf, audioFails = 0, wakeCheck = null, stuckSince = 0;
+  var legacyAudio = U ? U.legacy(document, nav) : null;
+  function noop() {}
+  /* iPhone/iPad: "playback" faz o som tocar mesmo com o modo silencioso ligado (sem isso o Web Audio fica mudo). */
+  function claimSession() { if (U) U.claim(nav); }
   function audio() {
-    if (AC) return AC;
+    if (AC && AC.state !== 'closed') return AC;
     var Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
+    claimSession();
     try { AC = new Ctor({latencyHint:'interactive'}); } catch (e) { try { AC=new Ctor(); } catch (noAudio) {AC=null;return null;} }
+    var mine = AC; AC.onstatechange = function () { if (mine === AC) onAudioState(); };
     master = AC.createGain(); master.connect(AC.destination);
     musicBus = AC.createGain(); musicBus.gain.value = 0.55; musicBus.connect(master);
     sfxBus = AC.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
@@ -1044,6 +1116,54 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     return AC;
   }
   function applyVolume() { if (master) master.gain.value = prefs.sound ? Math.pow(prefs.vol / 100, 1.6) : 0; }
+  /* "interrupted" é o estado do iOS depois de ligação, Siri, troca de app ou tela bloqueada: precisa de resume() também. */
+  function wake(ac) {
+    ac = ac || AC;
+    if (!ac || ac.state === 'running' || ac.state === 'closed') return;
+    try { var p = ac.resume(); if (p && p.then) p.then(null, noop); } catch (e) {}
+  }
+  function hush() {
+    if (!AC || AC.state === 'closed') return;
+    try { var p = AC.suspend(); if (p && p.then) p.then(null, noop); } catch (e) {}
+  }
+  function rebuildAudio() {
+    var old = AC; AC = null; audioFails = 0;
+    if (old) { old.onstatechange = null; try { var p = old.close && old.close(); if (p && p.then) p.then(null, noop); } catch (e) {} }
+    stopPreview();
+    if (state === 'resuming' && run) run.pending = true; // a trilha é refeita no contexto novo quando ele ligar
+    return audio();
+  }
+  /* Só dentro de toque, clique ou tecla: é o que o Safari e o Chrome aceitam para ligar o som. */
+  function unlockNow() {
+    claimSession();
+    if (legacyAudio) legacyAudio.kick();
+    if (AC && (AC.state === 'closed' || (AC.state !== 'running' && audioFails > 0))) rebuildAudio();
+    var ac = audio();
+    if (!ac) return null;
+    if (ac.state !== 'running') { wake(ac); if (ac.state === 'running') audioFails = 0; else watchWake(ac); }
+    return ac;
+  }
+  function watchWake(ac) {
+    clearTimeout(wakeCheck);
+    wakeCheck = setTimeout(function () { if (ac === AC && ac.state !== 'running') onStuck(); }, 1200);
+  }
+  function onStuck() {
+    audioFails++;
+    if (state === 'playing') pause(t('soundBlocked'));
+    else if (state !== 'paused') toast(t('tapSound'));
+  }
+  function onAudioState() {
+    if (!AC) return;
+    if (AC.state === 'running') { audioFails = 0; stuckSince = 0; clearTimeout(wakeCheck); return; }
+    if (AC.state === 'interrupted' && state === 'playing') pause();
+  }
+  function onGesture(e) {
+    claimSession();
+    if (legacyAudio) legacyAudio.kick();
+    if (!AC || state === 'paused') return; // pausado continua parado; Continuar liga o som
+    if (e && e.type === 'keydown' && e.key === 'Escape') return;
+    if (AC.state !== 'running') unlockNow();
+  }
   function env(gn, at, a, peak, dec) {
     gn.gain.setValueAtTime(0.0001, at);
     gn.gain.exponentialRampToValueAtTime(peak, at + a);
@@ -1160,9 +1280,11 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   function scheduleAudio() {
     if (!AC) return;
     if (preview) schedulePreview();
-    if (!run || run.done || run.finished || state !== 'playing') return;
+    if (!run || run.done || run.finished) return;
+    if (state === 'resuming') { tickResume(); if (state === 'resuming' && run.pending) return; }
+    else if (state !== 'playing') return;
     run.bus.pump();
-    var ev=run.events, now=AC.currentTime, horizon=now+.15;
+    var ev=run.events, now=AC.currentTime, horizon=now+.25;
     while(run.evI<ev.length && run.bus.at(run.t0+ev[run.evI].t)<horizon){
       var e=ev[run.evI++], at=run.bus.at(run.t0+e.t);
       if(at>=now-.03) play(e,Math.max(now,at));
@@ -1382,7 +1504,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 
   /* ---------- jogo ---------- */
   var MILES = [10, 25, 50, 75, 100, 150, 200, 250, 300];
-  function songTime() { return AC.currentTime - run.t0; }
+  function songTime() { return run.hold != null ? run.hold : AC.currentTime - run.t0; }
   function advance() { while (run.next < run.notes.length && run.notes[run.next].res) run.next++; }
   function applyResult(n, res, now) {
     if (res === 'miss') {
@@ -1408,7 +1530,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     var ac = audio();
     if (!ac) return;
     if (state==='paused' || state==='resuming') return;
-    if (ac.state === 'suspended') ac.resume();
+    wake(ac);
     if (profile().taps && prefs.sound) { if (type === 'd') don(ac.currentTime); else ka(ac.currentTime); }
     flashDrum(type);
     if (state !== 'playing' || !run) return;
@@ -1439,16 +1561,15 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   function clearCountdown() { cdT.forEach(clearTimeout); cdT = []; $('count').hidden = true; }
   function stopRun() { if (run) { run.done = true; try { run.bus.close(); } catch (e) {} } run = null; }
   function startRun(id) {
-    var ac = audio();
+    var ac = unlockNow();
     if (!ac) { toast(t('noAudio')); return; }
-    stopPreview(); clearCountdown(); stopRun();
-    if (ac.state === 'suspended') ac.resume();
+    stopPreview(); clearCountdown(); stopRun(); stuckSince = 0;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     prefs.song = id; save();
     var song = songById(id), c = L.buildSong(song), bus = S.bus(ac,musicBus,prefs.off);
     run = { song: song, notes: c.notes, events: c.events, barTimes: c.barTimes, endT: c.endT, total: c.total,
       evI: 0, t0: ac.currentTime + 0.4, bus: bus, out: bus.input, next: 0, score: 0, combo: 0, maxCombo: 0, good: 0, ok: 0, miss: 0,
-      fx: [], lastBig: null, finished: false, done: false };
+      fx: [], lastBig: null, finished: false, done: false, hold: null, pending: false, resumeAt: null, heard: 0 };
     state = 'playing'; lastResult = null; scheduleAudio(); paintSync();
     $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('btn-pause').hidden = false;
     $('mascot').classList.remove('awake');
@@ -1456,29 +1577,49 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     var st = $('stage');
     if (st.scrollIntoView) st.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }
-  function pause() {
-    if (state !== 'playing' || !AC) return;
-    AC.suspend(); state = 'paused';
+  function pause(msg) {
+    if ((state !== 'playing' && state !== 'resuming') || !run || !AC) return;
+    if (state === 'playing') { run.hold = songTime(); run.heard = profile().ms / 1000; }
+    run.pending = false; stuckSince = 0;
+    try { run.bus.close(); } catch (e) {} // corta o que já estava agendado; a retomada refaz a trilha
+    hush(); state = 'paused'; $('count').hidden = true;
     $('pause').hidden = false; $('btn-pause').hidden = true; say(t('sayPause')); holdMood('03');
     $('btn-resume').focus();
+    if (typeof msg === 'string') toast(msg);
   }
+  var COUNT = 1.35;
   function resume() {
-    if (state !== 'paused') return;
-    state = 'resuming'; $('pause').hidden = true; holdMood('04');
+    if (state !== 'paused' || !run) return;
+    unlockNow(); // dentro do toque em Continuar
+    state = 'resuming'; run.pending = true; run.resumeAt = null; $('pause').hidden = true; holdMood('04');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     var c = $('count'); c.hidden = false; c.textContent = '3';
-    [1, 2, 3].forEach(function (i) {
-      cdT.push(setTimeout(function () {
-        if (state !== 'resuming') return;
-        if (i < 3) { c.textContent = String(3 - i); return; }
-        c.hidden = true; state = 'playing'; $('btn-pause').hidden = false; AC.resume(); flashMood('04', 500, 1);
-      }, i * 450));
-    });
+    tickResume();
+  }
+  /* A contagem 3-2-1 corre no relógio do áudio: a música volta no ponto exato, mesmo se o aparelho demorar a religar o som. */
+  function tickResume() {
+    if (state !== 'resuming' || !run || !AC) return;
+    if (run.pending) {
+      if (AC.state !== 'running') return;
+      audioFails = 0; rebase(COUNT); run.pending = false;
+    }
+    var left = run.resumeAt - AC.currentTime, c = $('count');
+    if (left > 0) { var n = String(Math.max(1, Math.min(3, Math.ceil(left / (COUNT / 3) - 1e-9)))); if (c.textContent !== n) c.textContent = n; return; }
+    run.hold = null; c.hidden = true; state = 'playing'; $('btn-pause').hidden = false; flashMood('04', 500, 1);
+  }
+  function rebase(lead) {
+    try { run.bus.close(); } catch (e) {}
+    var bus = S.bus(AC, musicBus, prefs.off);
+    run.bus = bus; run.out = bus.input;
+    run.resumeAt = AC.currentTime + lead; run.t0 = run.resumeAt - run.hold;
+    var from = run.hold + run.heard, ev = run.events, i = 0; // o que já tinha soado antes da pausa não repete
+    while (i < ev.length && ev[i].t < from - 1e-6) i++;
+    run.evI = i;
   }
   function toMenu() {
     clearCountdown(); stopRun(); state = 'menu'; lastResult = null; paintSync();
     $('pause').hidden = true; $('results').hidden = true; $('menu').hidden = false; $('btn-pause').hidden = true;
-    if (AC && AC.state === 'suspended') AC.resume();
+    if (AC) wake(AC);
     $('mascot').classList.remove('awake'); $('prog').style.transform = 'scaleX(0)';
     renderCards(); updateHud(); setCombo(); setNow(prefs.song); settle();
     var sh = $('songs-title'); if (sh && sh.scrollIntoView) sh.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
@@ -1539,7 +1680,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   $('btn-play').addEventListener('click', function () { startRun(prefs.song); });
   $('btn-again').addEventListener('click', function () { startRun(prefs.song); });
   $('btn-menu').addEventListener('click', toMenu);
-  $('btn-pause').addEventListener('click', pause);
+  $('btn-pause').addEventListener('click', function () { pause(); });
   $('btn-resume').addEventListener('click', resume);
   $('btn-restart').addEventListener('click', function () { startRun(prefs.song); });
   $('btn-quit').addEventListener('click', toMenu);
@@ -1574,18 +1715,21 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   }
   function startPreview(){
     if(preview){stopPreview();return;}if(state!=='menu' && state!=='results')return;
-    if(!prefs.sound || !prefs.vol){toast(t('syncMuted'));return;}var ac=audio();if(!ac){toast(t('noAudio'));return;}
+    if(!prefs.sound || !prefs.vol){toast(t('syncMuted'));return;}var ac=unlockNow();if(!ac){toast(t('noAudio'));return;}
     var ticket=++previewTicket;
     function begin(){if(ticket!==previewTicket || (state!=='menu' && state!=='results') || !prefs.sound || !prefs.vol)return;
       preview={bus:S.bus(ac,musicBus,prefs.off),zero:ac.currentTime+.55,n:0};paintSync();schedulePreview();}
-    if(ac.state==='suspended' || ac.state==='interrupted')ac.resume().then(begin,function(){if(ticket===previewTicket)toast(t('noAudio'));});else begin();
+    if(ac.state!=='running'){var pr=null;try{pr=ac.resume();}catch(e){}if(pr && pr.then)pr.then(begin,function(){if(ticket===previewTicket)toast(t('tapSound'));});}else begin();
   }
   vol.addEventListener('input', function () { prefs.vol = +vol.value; if(!prefs.vol)stopPreview(); applyVolume(); paintVol(); save(); });
   off.addEventListener('input',function(){setOffset(off.value);});
   $('off-less').addEventListener('click',function(){setOffset(profile().ms-S.step);});$('off-more').addEventListener('click',function(){setOffset(profile().ms+S.step);});
   $('off-reset').addEventListener('click',function(){setOffset(0);});$('sync-direct').addEventListener('click',function(){setRoute('direct');});$('sync-bt').addEventListener('click',function(){setRoute('bt');});
   $('sync-hits').addEventListener('change',function(){profile().taps=!!this.checked;save();});$('sync-test').addEventListener('click',startPreview);
-  if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(document.hidden)stopPreview();});
+  function onLeave(){stopPreview();if(state==='playing' || state==='resuming')pause();if(legacyAudio)legacyAudio.pause();}
+  if(document.addEventListener){document.addEventListener('visibilitychange',function(){if(document.hidden)onLeave();});
+    if(U)U.gestures.forEach(function(type){document.addEventListener(type,onGesture,true);});}
+  window.addEventListener('pagehide',onLeave);
 
   /* ---------- idioma e tema ---------- */
   function applyLang() {
@@ -1648,6 +1792,11 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   function frame() {
     window.requestAnimationFrame(frame);
     previewLight(); resize();
+    if (state === 'resuming') tickResume();
+    if (state === 'playing' && AC && AC.state !== 'running') {
+      var tn = performance.now();
+      if (!stuckSince) stuckSince = tn; else if (tn - stuckSince > 1200) { stuckSince = 0; onStuck(); }
+    } else stuckSince = 0;
     if (!W || !H) return;
     if (run && AC && (state === 'playing' || state === 'paused' || state === 'resuming' || state === 'results')) {
       var now = songTime();
@@ -1665,6 +1814,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     for (var i = 0; i < ms.length; i++) if (ms[i].attributeName === 'data-theme') { if (!prefs.theme) applyTheme(); return; }
     readColors();
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-ui-theme', 'data-av', 'style', 'class'] });
+  claimSession(); if (U && U.appleTouch(nav) && $('ios-help')) $('ios-help').hidden = false;
   paintAccent(); applyTheme(); applyLang(); showMood('01'); heroPaint(); heroLoop(); preload(prefs.av); paintVol();
   setTimeout(function () { $('cards').classList.remove('intro'); $('av-cards').classList.remove('intro'); }, 1400);
   window.requestAnimationFrame(frame);
